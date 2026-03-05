@@ -1,0 +1,97 @@
+#include <iostream>
+#include <vector>
+#include <algorithm>
+#include <ctime>     
+
+    using namespace std;
+
+ 
+    vector<int> generateNumbers() {
+        vector<int> numbers;
+        for (int i = 1; i <= 10; ++i) {
+            numbers.push_back(i);
+        }
+       
+        random_shuffle(numbers.begin(), numbers.end());
+        return vector<int>(numbers.begin(), numbers.begin() + 3);
+    }
+
+   
+    void showMenu() {
+        cout << "=========================\n";
+        cout << "1. Начать игру\n";
+        cout << "2. Выйти\n";
+        cout << "=========================\n";
+        cout << "Выберите пункт (1-2): ";
+    }
+
+    int main() {
+        setlocale(LC_ALL, "Russian");
+
+        srand(static_cast<unsigned int>(time(0))); 
+
+        int choice;
+
+        while (true) {
+            showMenu();
+            cin >> choice;
+
+            if (choice == 2) {
+                cout << "Выход из программы.\n";
+                break;
+            }
+            else if (choice == 1) {
+                
+                vector<int> secretNumbers = generateNumbers();
+
+                int attemptsLeft = 5;
+                int correctGuesses = 0;
+                vector<bool> guessed(secretNumbers.size(), false); 
+
+                cout << "\nИгра началась!\n";
+
+                while (attemptsLeft > 0 && correctGuesses < 3) {
+                    cout << "\n[ + ] Угаданных чисел: [" << correctGuesses << " / 3 ]\n";
+                    cout << "[ + ] Попыток: [" << attemptsLeft << " ]\n";
+
+                    int userGuess;
+                    cout << "[ > ] Угадать число: ";
+                    cin >> userGuess;
+
+                    if (userGuess < 1 || userGuess > 10) {
+                        cout << "Пожалуйста, введите число от 1 до 10.\n";
+                        continue;
+                    }
+
+                    bool found = false;
+                    for (size_t i = 0; i < secretNumbers.size(); ++i) {
+                        if (!guessed[i] && secretNumbers[i] == userGuess) {
+                            guessed[i] = true;
+                            correctGuesses++;
+                            found = true;
+                            cout << "[ + ] Вы угадали число!\n";
+                            break;
+                        }
+                    }
+                    if (!found) {
+                        cout << "[ - ] Вы не угадали число!\n";
+                    }
+                    attemptsLeft--;
+                }
+
+                cout << "\nИгра окончена!\n";
+                cout << "Загаданные числа были: ";
+                for (int num : secretNumbers) {
+                    cout << num << " ";
+                }
+                cout << "\n";
+
+            }
+            else {
+                cout << "Некорректный выбор. Попробуйте снова.\n";
+            }
+            cout << "\n"; 
+        }
+
+        return 0;
+    }
